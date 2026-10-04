@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block haeder %}<title>لیدربورد نویسندگان</title>{% endblock %}
+{% block body %}
+{% include 'part/header.html' %}
+<section class="simple-box" style="max-width:950px">
+<h1>🏆 مدیریت برترین نویسندگان</h1>
+<p>ادمین خودش تعیین می‌کند چه نویسنده‌هایی در لیدربورد باشند و ترتیب آن‌ها چگونه باشد.</p>
+<form method="POST" action="{{ url_for('admin.add_leaderboard_author') }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<select name="author_id" required>
+<option value="">انتخاب نویسنده</option>
+{% for author in authors %}
+<option value="{{ author.id }}">{{ author.username }}</option>
+{% endfor %}
+</select>
+<input type="number" name="position" min="1" value="1" required placeholder="جایگاه">
+<button type="submit">➕ افزودن به لیدربورد</button>
+</form>
+</section>
+<section class="simple-box" style="max-width:950px">
+<h2>لیست فعلی</h2>
+<table style="width:100%">
+<tr><th>جایگاه</th><th>نویسنده</th><th>آمار</th><th>عملیات</th></tr>
+{% for entry in entries %}
+<tr>
+<td><strong>#{{ entry.position }}</strong></td>
+<td><a href="{{ url_for('user.public_author', author_id=entry.author.id) }}">{{ entry.author.username }}</a></td>
+<td>{{ entry.author.authored_articles|selectattr('article_approved', 'equalto', 1)|list|length }} مقاله</td>
+<td>
+<form method="POST" action="{{ url_for('admin.move_leaderboard_author', id=entry.id) }}" style="display:inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="number" name="position" min="1" max="{{ entries|length }}" value="{{ entry.position }}" style="width:65px">
+<button type="submit">تغییر جایگاه</button>
+</form>
+<form method="POST" action="{{ url_for('admin.remove_leaderboard_author', id=entry.id) }}" style="display:inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">حذف</button>
+</form>
+</td>
+</tr>
+{% else %}<tr><td colspan="4">هنوز نویسنده‌ای به لیدربورد اضافه نشده است.</td></tr>{% endfor %}
+</table>
+</section>
+{% endblock %}

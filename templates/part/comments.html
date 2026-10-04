@@ -1,0 +1,46 @@
+<section class="simple-box comments-box" style="margin-top:25px;max-width:900px">
+    <h2>تبادل نظر</h2>
+    <p>نظرها پس از تأیید مدیر نمایش داده می‌شوند.</p>
+
+    {% if current_user.is_authenticated %}
+    <form method="POST" action="{{ url_for('user.add_comment') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="content_id" value="{{ content.id }}">
+        <textarea name="text" rows="4" maxlength="2000" placeholder="نظر خود را بنویسید..." required style="width:100%;box-sizing:border-box;font-family:inherit;padding:10px;border-radius:10px"></textarea>
+        <button type="submit" style="margin-top:8px">ارسال نظر</button>
+    </form>
+    {% else %}
+    <p>برای ثبت نظر ابتدا <a href="{{ url_for('user.login') }}">وارد حساب کاربری</a> شوید.</p>
+    {% endif %}
+
+    <hr>
+    {% if comments %}
+        {% for comment in comments %}
+        <article style="padding:12px 0;border-bottom:1px solid rgba(0,0,0,.12)">
+            <strong>{{ comment.author_name or (comment.user.username if comment.user else 'کاربر') }}</strong>
+            {% if comment.is_admin_reply %}<span> — مدیریت سینو نت</span>{% endif %}
+            <p style="white-space:pre-wrap;line-height:1.9">{{ comment.text }}</p>
+
+            {% if content.content_type == 'article' and content.author_id and current_user.is_authenticated and current_user.id == content.author_id and current_user.author_approved %}
+            <span style="font-size:.85em">✍️ نویسنده مقاله</span>
+            {% endif %}
+
+            {% for reply in comment.replies.filter_by(approved=1).order_by(Comment.id.asc()).all() %}
+            <div style="margin:10px 25px 0 0;padding:10px;border-right:3px solid var(--color-accent)">
+                <strong>{{ reply.author_name or 'مدیریت سینو نت' }}</strong>{% if content.content_type == 'article' and content.author_id and reply.user_id == content.author_id %} <span>— نویسنده مقاله</span>{% elif reply.is_admin_reply %} <span>— مدیریت سینو نت</span>{% endif %}
+                <p style="white-space:pre-wrap;line-height:1.9">{{ reply.text }}</p>
+            </div>
+            {% endfor %}
+            {% if content.content_type == 'article' and content.author_id and current_user.is_authenticated and current_user.id == content.author_id and current_user.author_approved %}
+            <form method="POST" action="{{ url_for('user.reply_as_author', id=comment.id) }}" style="margin:10px 25px 0 0">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="text" name="text" maxlength="2000" placeholder="پاسخ شما به این نظر..." required style="width:75%;padding:8px">
+                <button type="submit">پاسخ نویسنده</button>
+            </form>
+            {% endif %}
+        </article>
+        {% endfor %}
+    {% else %}
+        <p>هنوز نظری برای این محتوا ثبت نشده است.</p>
+    {% endif %}
+</section>

@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block haeder %}<title>مدیریت کاربران</title>{% endblock %}
+{% block body %}
+{% include 'part/header.html' %}
+<section class="simple-box">
+<h1>مدیریت کاربران</h1>
+<table>
+<tr><th>شناسه</th><th>نام کاربری</th><th>تلفن</th><th>وضعیت حساب</th><th>عملیات</th></tr>
+{% for user in users %}
+<tr>
+<td>{{ user.id }}</td><td>{{ user.username }}</td><td>{{ user.phone }}</td>
+<td>{% if user.account_approved %}تأییدشده <form action="{{ url_for('admin.revoke_user', user_id=user.id) }}" method="post" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">لغو تأیید</button></form>{% else %}در انتظار تأیید <form action="{{ url_for('admin.approve_user', user_id=user.id) }}" method="post" style="display:inline;"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">تأیید حساب</button></form>{% endif %}</td><td><a href="{{ url_for('admin.login_as_user', user_id=user.id) }}">ورود به حساب</a></td>
+</tr>
+{% endfor %}
+</table>
+</section>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block haeder %}<title>پنل مدیریت</title>{% endblock %}
+{% block body %}
+{% include 'part/header.html' %}
+<section class="simple-box" style="max-width:550px">
+<h1>مدیریت سایت</h1>
+<p>کاربران: {{ users_count }} | کالاها: {{ products_count }} | مقالات: {{ articles_count }} | نظرات در انتظار: {{ pending_comments_count }} | درخواست نویسندگی: {{ pending_authors_count }} | مقاله در انتظار: {{ pending_articles_count }}</p>
+<p><a href="{{ url_for('admin.content') }}">مدیریت کالا و مقاله</a></p>
+<p><a href="{{ url_for('admin.add_content') }}">افزودن کالا / مقاله</a></p>
+<p><a href="{{ url_for('admin.users') }}">مدیریت کاربران</a></p>
+<p><a href="{{ url_for('admin.authors') }}">مدیریت نویسندگان</a></p>
+<p><a href="{{ url_for('admin.leaderboard') }}">🏆 مدیریت لیدربورد نویسندگان</a></p>
+<p><a href="{{ url_for('admin.pending_articles') }}">بررسی مقالات کاربران</a></p>
+<p><a href="{{ url_for('admin.comments') }}">مدیریت نظرات و پاسخ‌ها</a></p>
+<p><a href="{{ url_for('user.author') }}">پنل نویسنده (حساب فعلی)</a></p>
+<p><a href="{{ url_for('admin.products') }}">مدیریت کالاها</a></p>
+</section>
+<section class="simple-box cart">
+<h2>سفارشات</h2>
+<table class="cart"><tr><th>شماره</th><th>وضعیت</th><th>کاربر</th><th>مشاهده</th></tr>
+{% for cart in carts %}<tr><td>{{ cart.id }}</td><td>{{ cart.get_status_persian() }}</td><td>{{ cart.user.username }}</td><td><a href="{{ url_for('admin.order', id=cart.id) }}">جزئیات</a></td></tr>{% endfor %}
+</table>
+</section>
+{% endblock %}

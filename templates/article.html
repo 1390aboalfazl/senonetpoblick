@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block haeder %}<title>{{ article.name }}</title>{% endblock %}
+{% block body %}
+{% include 'part/header.html' %}
+<section class="simple-box">
+<h1>{{ article.name }}</h1>
+<div style="margin:10px 0;line-height:2">
+{% if article.author %}✍️ نویسنده: <a href="{{ url_for('user.public_author', author_id=article.author.id) }}">{{ article.author.username }}</a>{% else %}✍️ مدیریت سینو نت{% endif %}
+<br>👁️ {{ article.view_count or 0 }} بازدید | ❤️ {{ like_count }} لایک
+</div>
+{% if current_user.is_authenticated %}
+<form method="POST" action="{{ url_for('user.toggle_article_like', article_id=article.id) }}" style="margin-bottom:15px">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<button type="submit">{{ '💔 برداشتن لایک' if liked else '❤️ لایک مقاله' }}</button>
+</form>
+{% endif %}
+{% for ext in ['jpg','jpeg','png','webp'] %}
+{% if loop.first %}<img style="max-width:100%;" src="{{ url_for('static', filename='cover/' ~ article.id ~ '.jpg') }}" onerror="this.style.display='none'">{% endif %}
+{% endfor %}
+<div style="white-space:pre-wrap;line-height:2">{{ article.description }}</div>
+</section>
+{% set content = article %}
+{% include 'part/comments.html' %}
+{% endblock %}

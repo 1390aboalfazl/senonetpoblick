@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block haeder %}<title>مقالات</title>{% endblock %}
+{% block body %}
+{% include 'part/header.html' %}
+<section class="simple-box">
+<h1>مقالات</h1>
+{% for article in articles %}
+<article>
+<h2><a href="{{ url_for('general.article', id=article.id, name=article.name) }}">{{ article.name }}</a></h2>
+<p>{{ article.description|truncate(250) }}</p>
+<a href="{{ url_for('general.article', id=article.id, name=article.name) }}">ادامه مقاله</a>
+</article><hr>
+{% else %}<p>هنوز مقاله‌ای منتشر نشده است.</p>{% endfor %}
+</section>
+{% endblock %}

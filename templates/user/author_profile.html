@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block haeder %}<title>نویسنده {{ author_user.username }}</title>{% endblock %}
+{% block body %}
+{% include 'part/header.html' %}
+<section class="simple-box" style="max-width:950px">
+<h1>✍️ {{ author_user.username }}</h1>
+<p>👥 {{ followers_count }} دنبال‌کننده | 👁️ {{ total_views }} بازدید مجموع | ❤️ {{ total_likes }} لایک</p>
+{% if current_user.is_authenticated and current_user.id != author_user.id %}
+<form method="POST" action="{{ url_for('user.toggle_author_follow', author_id=author_user.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">{{ 'لغو دنبال کردن' if following else 'دنبال کردن نویسنده' }}</button></form>
+{% endif %}
+</section>
+<section class="simple-box" style="max-width:950px">
+<h2>مقالات منتشرشده</h2>
+{% for article in articles %}
+<article style="padding:15px 0;border-bottom:1px solid #ddd">
+<h3><a href="{{ url_for('general.article', id=article.id, name=article.name) }}">{{ article.name }}</a></h3>
+<p>👁️ {{ article.view_count or 0 }} بازدید | ❤️ {{ ArticleLike.query.filter_by(article_id=article.id).count() }} لایک</p>
+</article>
+{% else %}<p>هنوز مقاله‌ای منتشر نشده است.</p>{% endfor %}
+</section>
+{% endblock %}

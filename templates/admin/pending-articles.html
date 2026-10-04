@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block haeder %}<title>مقالات در انتظار تأیید</title>{% endblock %}
+{% block body %}
+{% include 'part/header.html' %}
+<section class="simple-box">
+<h1>مقالات در انتظار تأیید</h1>
+{% for article in articles %}
+<article style="margin-bottom:30px">
+<h2>{{ article.name }}</h2>
+<p><strong>نویسنده:</strong> {{ article.author.username if article.author else 'نامشخص' }}</p>
+<div style="white-space:pre-wrap;line-height:2">{{ article.description }}</div>
+<form method="POST" action="{{ url_for('admin.approve_article', id=article.id) }}" style="display:inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">تأیید و انتشار</button>
+</form>
+<form method="POST" action="{{ url_for('admin.reject_article', id=article.id) }}" style="display:inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">رد مقاله</button>
+</form>
+</article><hr>
+{% else %}<p>مقاله‌ای در انتظار بررسی نیست.</p>{% endfor %}
+</section>
+{% endblock %}

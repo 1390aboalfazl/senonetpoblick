@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block haeder %}<title>نویسندگان </title>{% endblock %}
+{% block body %}
+{% include 'part/header.html' %}
+<section class="simple-box" style="max-width:950px">
+<h1>لیدر برد نویسندها</h1>
+<p>این فهرست توسط مدیریت سینو نت انتخاب و مرتب می‌شود.</p>
+{% for item in leaderboard %}
+<article style="display:flex;gap:18px;align-items:center;margin:15px 0;padding:18px;border:1px solid #ddd;border-radius:14px">
+<div style="font-size:28px;font-weight:bold;min-width:55px;text-align:center">#{{ item.position }}</div>
+<div style="flex:1">
+<h2 style="margin:0 0 8px"><a href="{{ url_for('user.public_author', author_id=item.author.id) }}">✍️ {{ item.author.username }}</a></h2>
+<div>📝 {{ item.articles_count }} مقاله &nbsp; 👁️ {{ item.views }} بازدید &nbsp; ❤️ {{ item.likes }} لایک &nbsp; 👥 {{ item.followers }} دنبال‌کننده</div>
+</div>
+</article>
+{% else %}<p>هنوز نویسنده‌ای توسط مدیریت برای لیدربورد انتخاب نشده است.</p>{% endfor %}
+</section>
+{% endblock %}

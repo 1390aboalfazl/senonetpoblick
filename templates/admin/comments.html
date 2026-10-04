@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block haeder %}<title>مدیریت نظرات</title>{% endblock %}
+{% block body %}
+{% include 'part/header.html' %}
+<section class="simple-box" style="max-width:900px">
+    <h1>مدیریت نظرات</h1>
+    <p>نظرات کاربران قبل از تأیید مدیر در سایت نمایش داده نمی‌شوند.</p>
+
+    <hr>
+    <h2>ثبت نظر مستقیم ادمین</h2>
+    <form method="POST" action="{{ url_for('admin.add_admin_comment', content_id=0) }}" id="admin-comment-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select id="admin-content-select" required>
+            <option value="">انتخاب کالا یا مقاله</option>
+            {% for content in contents %}
+            <option value="{{ content.id }}">{{ 'کالا' if content.content_type == 'product' else 'مقاله' }}: {{ content.name }}</option>
+            {% endfor %}
+        </select>
+        <textarea name="text" rows="4" maxlength="2000" placeholder="نظر یا اطلاعیه ادمین..." required></textarea>
+        <button type="submit">انتشار نظر ادمین</button>
+    </form>
+
+    <hr>
+    {% if comments %}
+        {% for comment in comments %}
+        <article class="simple-box" style="margin:15px 0; border:1px solid rgba(0,0,0,.12)">
+            <p><strong>{{ comment.author_name or (comment.user.username if comment.user else 'کاربر') }}</strong>
+                — {{ 'ادمین' if comment.is_admin_reply else 'کاربر' }}</p>
+            <p><strong>محتوا:</strong> {{ comment.product.name }}</p>
+            {% if comment.parent_id %}<p><strong>در پاسخ به:</strong> نظر شماره {{ comment.parent_id }}</p>{% endif %}
+            <p style="white-space:pre-wrap;line-height:1.9">{{ comment.text }}</p>
+            <p><strong>وضعیت:</strong> {{ 'تأیید شده' if comment.approved else 'در انتظار تأیید' }}</p>
+
+            {% if not comment.approved %}
+            <form method="POST" action="{{ url_for('admin.approve_comment', id=comment.id) }}" style="display:inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">تأیید و نمایش</button>
+            </form>
+            {% endif %}
+
+            <form method="POST" action="{{ url_for('admin.delete_comment', id=comment.id) }}" style="display:inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit">حذف</button>
+            </form>
+
+            {% if not comment.is_admin_reply %}
+            <form method="POST" action="{{ url_for('admin.reply_comment', id=comment.id) }}" style="margin-top:12px">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <textarea name="text" rows="3" maxlength="2000" placeholder="پاسخ ادمین..." required></textarea>
+                <button type="submit">ثبت پاسخ</button>
+            </form>
+            {% endif %}
+
+        </article>
+        {% endfor %}
+    {% else %}
+        <p>هنوز نظری ثبت نشده است.</p>
+    {% endif %}
+</section>
+<script>
+const form = document.getElementById('admin-comment-form');
+const select = document.getElementById('admin-content-select');
+select.addEventListener('change', function () {
+    if (this.value) {
+        form.action = "{{ url_for('admin.add_admin_comment', content_id=999999) }}".replace('999999', this.value);
+    }
+});
+</script>
+{% endblock %}

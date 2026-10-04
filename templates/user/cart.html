@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block haeder %}
+    <title>سبدخرید</title>
+{% endblock %}
+{% block body %}
+
+{% include 'part/header.html' %}
+
+<section class="simple-box cart">
+    <h1>سبدخرید</h1>
+
+    {% if cart != None and cart.cart_items|list|length > 0 %}
+        <table class="cart">
+            <tr>
+                <th>محصول</th>
+                <th>قیمت</th>
+                <th>تعداد</th>
+            </tr>
+
+            {% for cart_item in cart.cart_items %}
+                <tr>
+                    <td>{{ cart_item.product.name }}</td>
+                    <td class="price">{{ cart_item.price }}</td>
+                    <td>
+                        <div style="display:flex;justify-content:center;align-items:center;gap:8px;">
+
+                            <form method="POST" action="{{ url_for('user.remove_from_cart') }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="id" value="{{ cart_item.id }}">
+                                <button type="submit" class="cartitem-btn">-</button>
+                            </form>
+
+                            {{ cart_item.quantity }}
+
+                            <form method="POST" action="{{ url_for('user.add_to_cart') }}" style="display:inline;">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="id" value="{{ cart_item.product.id }}">
+                                <button type="submit" class="cartitem-btn">+</button>
+                            </form>
+
+                        </div>
+                    </td>
+                </tr>
+            {% endfor %}
+
+            <tr>
+                <td colspan="3" style="text-align:left;">
+                    قیمت کل : <span class="price">{{ cart.total_price() }}</span>
+                </td>
+            </tr>
+        </table>
+
+        <a class="pay-btn icon" href="{{ url_for('user.payment') }}">
+            پرداخت آنلاین <img src="{{ url_for('static',filename='theme-image/wallet.png') }}">
+        </a>
+
+    {% else %}
+        <i style="display:block;text-align:center;">سبد خرید خالی است</i>
+    {% endif %}
+
+</section>
+
+{% endblock %}

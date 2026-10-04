@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block haeder %}<title>مدیریت نویسندگان</title>{% endblock %}
+{% block body %}
+{% include 'part/header.html' %}
+<section class="simple-box">
+<h1>درخواست‌های نویسندگی</h1>
+<table>
+<tr><th>کاربر</th><th>شماره</th><th>وضعیت</th><th>عملیات</th></tr>
+{% for user in users %}
+<tr>
+<td>{{ user.username }}</td><td>{{ user.phone }}</td>
+<td>{% if user.author_approved %}تأییدشده{% else %}در انتظار تأیید{% endif %}</td>
+<td>
+{% if not user.author_approved %}
+<form method="POST" action="{{ url_for('admin.approve_author', user_id=user.id) }}" style="display:inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">تأیید نویسنده</button>
+</form>
+{% else %}
+<form method="POST" action="{{ url_for('admin.revoke_author', user_id=user.id) }}" style="display:inline">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">لغو نویسندگی</button>
+</form>
+{% endif %}
+</td>
+</tr>
+{% else %}<tr><td colspan="4">کاربری وجود ندارد.</td></tr>{% endfor %}
+</table>
+</section>
+{% endblock %}

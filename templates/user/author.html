@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% block haeder %}<title>پنل نویسنده</title>{% endblock %}
+{% block body %}
+{% include 'part/header.html' %}
+<section class="simple-box" style="max-width:950px">
+<h1>پنل نویسنده ✍️</h1>
+{% if not author_approved %}
+<p>برای نوشتن مقاله، ابتدا باید درخواست نویسندگی شما توسط ادمین تأیید شود.</p>
+{% if not author_requested %}<form method="POST" action="{{ url_for('user.request_author') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">درخواست نویسندگی</button></form>{% else %}<p>🟡 درخواست شما در انتظار بررسی ادمین است.</p>{% endif %}
+{% else %}
+<div style="display:flex;gap:15px;flex-wrap:wrap;margin:15px 0">
+<div>👥 دنبال‌کننده: <strong>{{ followers_count }}</strong></div>
+<div>👁️ مجموع بازدید: <strong>{{ total_views }}</strong></div>
+<div>❤️ مجموع لایک: <strong>{{ total_likes }}</strong></div>
+<div>📝 تعداد مقاله: <strong>{{ articles|length }}</strong></div>
+</div>
+<p>مقاله جدید ابتدا برای بررسی ادمین ارسال می‌شود.</p>
+<form method="POST">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="text" name="name" maxlength="200" placeholder="عنوان مقاله" required style="width:100%;box-sizing:border-box;padding:10px">
+<textarea name="description" rows="14" maxlength="100000" placeholder="متن مقاله را بنویسید..." required style="width:100%;box-sizing:border-box;margin-top:10px;padding:10px"></textarea>
+<button type="submit">ارسال مقاله برای بررسی</button>
+</form>
+{% endif %}
+</section>
+{% if author_approved %}
+<section class="simple-box" style="max-width:950px">
+<h2>آمار مقالات من</h2>
+{% for article in articles %}
+<article style="margin-bottom:20px;padding:15px;border:1px solid #ddd;border-radius:12px">
+<h3>{{ article.name }}</h3>
+<p>{% if article.article_approved == 1 %}🟢 منتشر شده{% elif article.active == 0 %}🔴 رد شده{% else %}🟡 در انتظار تأیید{% endif %}</p>
+<p>👁️ {{ article.view_count or 0 }} بازدید | ❤️ {{ ArticleLike.query.filter_by(article_id=article.id).count() }} لایک | 💬 {{ Comment.query.filter_by(product_id=article.id, approved=1).count() }} نظر</p>
+{% if article.article_approved == 1 %}<a href="{{ url_for('general.article', id=article.id, name=article.name) }}">مشاهده مقاله</a>{% endif %}
+{% if article.article_approved == 0 %}<form method="POST" action="{{ url_for('user.delete_author_article', id=article.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button type="submit">حذف</button></form>{% endif %}
+</article>
+{% else %}<p>هنوز مقاله‌ای ثبت نکرده‌اید.</p>{% endfor %}
+<a href="{{ url_for('user.public_author', author_id=current_user.id) }}">مشاهده پروفایل عمومی نویسنده</a>
+</section>
+{% endif %}
+{% endblock %}
