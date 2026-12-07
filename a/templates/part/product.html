@@ -1,0 +1,20 @@
+<div class="product-box">
+    <a style="all:unset;cursor:pointer;" href="{{ url_for('general.product', id=p.id, name=p.name) }}">
+        <section>
+            <img src="{{ url_for('static', filename='cover/' ~ p.id|string ~ '.jpg') }}">
+            <span class="tag green" style="margin-right:5px;"><img src="{{ url_for('static',filename='theme-image/delivery.png') }}">{{ myconfig.feature1 }}</span>
+            <span class="tag blue"><img src="{{ url_for('static',filename='theme-image/done.png') }}">{{ myconfig.feature2 }}</span>
+            <h3>{{ p.name }}</h3>
+            <p>{{ p.description|truncate(250) }}</p>
+            <span class="price" style="float:left;padding-left:10px;">{{ p.price }}</span>
+        </section>
+    </a>
+
+    <form method="POST" action="{{ url_for('user.add_to_cart') }}" style="display:inline;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="id" value="{{ p.id }}">
+        <button type="submit" class="add-to-cart-btn icon">
+            افزودن به <img src="{{ url_for('static',filename='theme-image/cart.png') }}">
+        </button>
+    </form>
+</div>

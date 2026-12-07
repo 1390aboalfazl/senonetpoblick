@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block haeder %}<title>مدیریت کالاها</title>{% endblock %}
+{% block body %}
+{% include 'part/header.html' %}
+<section class="simple-box">
+<h1>کالاها</h1>
+<p><a href="{{ url_for('admin.add_content') }}">+ افزودن کالا یا مقاله</a></p>
+<table>
+<tr><th>تصویر</th><th>نام</th><th>قیمت</th><th>فعال</th><th>ویرایش</th></tr>
+{% for p in products %}
+<tr>
+<td><img style="width:70px" src="{{ url_for('static', filename='cover/' ~ p.id ~ '.jpg') }}"></td>
+<td>{{ p.name }}</td><td><span class="price">{{ p.price }}</span></td>
+<td>{{ 'بله' if p.active else 'خیر' }}</td>
+<td><a href="{{ url_for('admin.edit_content', id=p.id) }}">ویرایش</a></td>
+</tr>
+{% endfor %}
+</table>
+</section>
+{% endblock %}

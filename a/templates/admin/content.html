@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block haeder %}<title>مدیریت محتوا</title>{% endblock %}
+{% block body %}
+{% include 'part/header.html' %}
+<section class="simple-box">
+<h1>کالاها و مقالات</h1>
+<p><a href="{{ url_for('admin.add_content') }}">+ افزودن کالا یا مقاله</a></p>
+<table>
+<tr><th>نوع</th><th>عنوان</th><th>قیمت</th><th>وضعیت</th><th>ویرایش</th></tr>
+{% for item in contents %}
+<tr>
+<td>{{ 'کالا' if item.content_type == 'product' else 'مقاله' }}</td>
+<td>{{ item.name }}</td>
+<td>{% if item.content_type == 'product' %}<span class="price">{{ item.price }}</span>{% else %}-{% endif %}</td>
+<td>{{ 'فعال' if item.active else 'غیرفعال' }}</td>
+<td><a href="{{ url_for('admin.edit_content', id=item.id) }}">ویرایش</a></td>
+</tr>
+{% endfor %}
+</table>
+</section>
+{% endblock %}

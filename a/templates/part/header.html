@@ -1,0 +1,25 @@
+<header>
+<section>
+<a href="/"><img src="{{ url_for('static',filename='image/logo.png') }}" alt="online tech"></a>
+<div id="header-menu">
+<span id="header-menu-close-btn" onclick="change_header_menu(false)">X</span>
+{% if request.endpoint and request.endpoint.startswith('admin') %}
+<a class="header-link" href="{{ url_for('admin.dashboard') }}">پنل مدیریت</a>
+<a class="header-link" href="{{ url_for('admin.content') }}">کالا و مقاله</a>
+<a class="header-link" href="{{ url_for('admin.users') }}">کاربران</a>
+<a class="header-link" href="{{ url_for('admin.logout') }}">خروج</a>
+{% else %}
+<form action="/" method="get"><input type="search" name="search" value="{{ search if search is defined and search else '' }}" placeholder="جستجو..."></form>
+<a class="header-link" href="{{ url_for('general.articles') }}">مقالات</a>
+<a class="header-link" href="{{ url_for('general.leaderboard') }}">لیدر برد</a>
+<a class="header-link" href="/cart">سبدخرید</a>
+{% if current_user.is_authenticated %}<a class="header-link" href="/user/dashboard">پنل کاربری</a>{% else %}<a class="header-link" href="/user/login">ورود/ثبت نام</a>{% endif %}
+<a class="header-link" href="/about">درباره ما</a>
+{% endif %}
+</div>
+<img src="{{ url_for('static',filename='theme-image/menu.png') }}" id="header-menu-btn" onclick="change_header_menu(true)">
+</section>
+</header>
+{% if session.get('impersonating') %}
+<div style="padding:12px;text-align:center;background:#fff3cd">ادمین در حال مشاهده حساب کاربر است — <a href="{{ url_for('admin.return_to_admin') }}">بازگشت به پنل ادمین</a></div>
+{% endif %}

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block haeder %}<title>افزودن کالا یا مقاله</title>{% endblock %}
+{% block body %}
+{% include 'part/header.html' %}
+<section class="simple-box">
+<h1>افزودن کالا یا مقاله</h1>
+<form method="post" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>نوع محتوا</label>
+<select name="content_type" id="content_type">
+<option value="product">کالا</option>
+<option value="article">مقاله</option>
+</select>
+<input type="text" name="name" placeholder="عنوان" required>
+<textarea name="description" placeholder="توضیحات یا متن مقاله" required></textarea>
+<div id="price-box"><input type="number" name="price" min="0" placeholder="قیمت کالا"></div>
+<input type="file" name="cover" accept=".jpg,.jpeg,.png,.webp">
+<label><input type="checkbox" name="active" value="1" checked> فعال</label>
+<input type="submit" value="افزودن">
+</form>
+</section>
+<script>
+const type=document.getElementById('content_type');
+const box=document.getElementById('price-box');
+function updatePrice(){box.style.display=type.value==='product'?'block':'none';}
+type.addEventListener('change',updatePrice); updatePrice();
+</script>
+{% endblock %}
