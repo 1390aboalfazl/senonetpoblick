@@ -10,3 +10,4 @@ instance/
 /include
 *.cfg
 /var
+/.venv
