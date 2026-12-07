@@ -9,3 +9,4 @@ instance/
 /a
 /include
 *.cfg
+/var
